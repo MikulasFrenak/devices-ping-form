@@ -75,6 +75,25 @@ describe('sendPing', () => {
     })
   })
 
+  it('falls back to a generic message on 422 without errors', async () => {
+    fetchMock.mockResolvedValue(new Response('not json', { status: 422 }))
+
+    await expect(sendPing(payload)).rejects.toMatchObject({
+      status: 422,
+      message: 'The data was rejected by the API.',
+    })
+  })
+
+  it('throws "Device not found." on 404', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(404, { message: 'Not Found' }))
+
+    await expect(sendPing(payload)).rejects.toMatchObject({
+      name: 'ApiError',
+      status: 404,
+      message: 'Device not found.',
+    })
+  })
+
   it('throws a message with the status on other errors', async () => {
     fetchMock.mockResolvedValue(jsonResponse(500, { message: 'Server Error' }))
 

@@ -58,5 +58,9 @@ export async function sendPing(payload: PingPayload): Promise<void> {
     throw new ApiError(message ?? 'The data was rejected by the API.', 422)
   }
 
+  if (response.status === 404) {
+    throw new ApiError('Device not found.', 404)
+  }
+
   throw new ApiError(`Request failed with status ${response.status}.`, response.status)
 }

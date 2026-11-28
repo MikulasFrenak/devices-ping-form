@@ -28,7 +28,7 @@ Malá React aplikácia s formulárom (`uuid`, `battery_percent`, tlačidlo Send)
 **Stavy**
 - [x] Počas odosielania je tlačidlo `disabled` a text sa zmení na „Sending…“.
 - [x] Po úspechu sa zobrazí presne **„Data sent successfully“**.
-- [x] Pri chybe sa zobrazí chybová správa: pri 422 prvá správa z `errors` od Laravelu, pri inom statuse všeobecná správa so statusom, pri výpadku siete „Network error, is the API running?“.
+- [x] Pri chybe sa zobrazí chybová správa: pri 422 prvá správa z `errors` od Laravelu, pri 404 „Device not found.“, pri inom statuse všeobecná správa so statusom, pri výpadku siete „Network error, is the API running?“.
 - [x] Nové odoslanie zmaže predchádzajúcu správu.
 
 **Bonusy a ostatné**

@@ -29,7 +29,7 @@ Without a `.env` file the app falls back to `http://localhost:8000`.
 3. Put that UUID and a battery level into the form and press **Send**. You should see "Data sent successfully".
 
 Things worth trying:
-- an unknown UUID shows the API's 404 as an error message;
+- an unknown UUID shows "Device not found." (the API answers 404);
 - a value that is not a UUID shows the API's 422 validation message;
 - with the API stopped, the form shows "Network error, is the API running?".
 
@@ -41,7 +41,7 @@ npm run lint     # oxlint
 npm run build    # type check (tsc) and production build
 ```
 
-The tests cover the validation rules, the API client (with `fetch` mocked: request shape, 422, other errors, network failure) and the form's behaviour (field errors, loading state, success and error messages). They find elements by role and label, the way a user sees the page, not by CSS classes.
+The tests cover the validation rules, the API client (with `fetch` mocked: request shape, 422, 404, other errors, network failure) and the form's behaviour (field errors, loading state, success and error messages). They find elements by role and label, the way a user sees the page, not by CSS classes.
 
 ## Structure
 

@@ -80,14 +80,14 @@ describe('PingForm', () => {
 
   it('shows the API error and enables the button again', async () => {
     sendPingMock.mockRejectedValue(
-      new ApiError('The uuid field must be a valid UUID.', 422),
+      new ApiError('The battery percent field must be an integer.', 422),
     )
     render(<PingForm />)
 
-    await fillAndSend('not-a-uuid', '85')
+    await fillAndSend(UUID, '85')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'The uuid field must be a valid UUID.',
+      'The battery percent field must be an integer.',
     )
     expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled()
   })

@@ -2,7 +2,7 @@
 
 **Ticket:** self-assigned (bez trackera), prefix `DPF`
 **Type:** Feature
-**Status:** open
+**Status:** done — [PR #1](https://github.com/MikulasFrenak/devices-ping-form/pull/1), closed 2026-11-28
 **Branch:** `feature/DPF-01/ping-form`
 
 ---
@@ -16,46 +16,37 @@ Malá React aplikácia s formulárom (`uuid`, `battery_percent`, tlačidlo Send)
 ## Acceptance Criteria
 
 **Formulár**
-- [ ] Pole `uuid` (text) a `battery_percent` (number), každé s `<label>`, plus tlačidlo **Send**.
-- [ ] Len funkčné komponenty a `useState`.
-- [ ] Odoslanie cez `fetch` (bez axiosu, jedna závislosť menej) na `POST {VITE_API_URL}/api/ping` s telom `{ "uuid": "string", "battery_percent": 85 }`. `battery_percent` ide ako **číslo**, nie string.
+- [x] Pole `uuid` (text) a `battery_percent` (number), každé s `<label>`, plus tlačidlo **Send**.
+- [x] Len funkčné komponenty a `useState`.
+- [x] Odoslanie cez `fetch` (bez axiosu, jedna závislosť menej) na `POST {VITE_API_URL}/api/ping` s telom `{ "uuid": "string", "battery_percent": 85 }`. `battery_percent` ide ako **číslo**, nie string.
 
 **Validácia na fronte (pred odoslaním, bez requestu pri chybe)**
-- [ ] `uuid` je povinné (prázdne alebo len medzery = chyba).
-- [ ] `battery_percent` je povinné celé číslo od 0 do 100 (prázdne, `-1`, `101`, `50.5` = chyba; `0` a `100` sú platné).
-- [ ] Chyba sa ukáže pri poli (`aria-invalid`, `aria-describedby`). Formulár má `noValidate`, aby správy boli naše a testovateľné, nie bublina prehliadača.
+- [x] `uuid` je povinné (prázdne alebo len medzery = chyba).
+- [x] `battery_percent` je povinné celé číslo od 0 do 100 (prázdne, `-1`, `101`, `50.5` = chyba; `0` a `100` sú platné).
+- [x] Chyba sa ukáže pri poli (`aria-invalid`, `aria-describedby`). Formulár má `noValidate`, aby správy boli naše a testovateľné, nie bublina prehliadača.
 
 **Stavy**
-- [ ] Počas odosielania je tlačidlo `disabled` a text sa zmení na „Sending…“.
-- [ ] Po úspechu sa zobrazí presne **„Data sent successfully“**.
-- [ ] Pri chybe sa zobrazí chybová správa: pri 422 prvá správa z `errors` od Laravelu, pri inom statuse všeobecná správa so statusom, pri výpadku siete „Network error, is the API running?“.
-- [ ] Nové odoslanie zmaže predchádzajúcu správu.
+- [x] Počas odosielania je tlačidlo `disabled` a text sa zmení na „Sending…“.
+- [x] Po úspechu sa zobrazí presne **„Data sent successfully“**.
+- [x] Pri chybe sa zobrazí chybová správa: pri 422 prvá správa z `errors` od Laravelu, pri inom statuse všeobecná správa so statusom, pri výpadku siete „Network error, is the API running?“.
+- [x] Nové odoslanie zmaže predchádzajúcu správu.
 
 **Bonusy a ostatné**
-- [ ] TypeScript v `strict` móde, `npm run build` (vrátane `tsc`) bez chýb.
-- [ ] API volanie v `src/api/ping.ts`.
-- [ ] Komponent `StatusMessage` pre úspech (`role="status"`) aj chybu (`role="alert"`).
-- [ ] Testy nižšie prechádzajú cez `npm test`.
-- [ ] `npm install && npm run dev` stačí na spustenie. `.env.example` obsahuje `VITE_API_URL=http://localhost:8000`.
-- [ ] README podľa osnovy, vrátane poznámky o rozdiele endpointov.
-- [ ] Voliteľné: GitHub Actions spúšťa `lint`, `test` a `build` na každý push a PR.
+- [x] TypeScript v `strict` móde, `npm run build` (vrátane `tsc`) bez chýb.
+- [x] API volanie v `src/api/ping.ts`.
+- [x] Komponent `StatusMessage` pre úspech (`role="status"`) aj chybu (`role="alert"`).
+- [x] Testy nižšie prechádzajú cez `npm test`.
+- [x] `npm install && npm run dev` stačí na spustenie. `.env.example` obsahuje `VITE_API_URL=http://localhost:8000`.
+- [x] README podľa osnovy, vrátane poznámky o rozdiele endpointov.
+- [x] Voliteľné: GitHub Actions spúšťa `lint`, `test` a `build` na každý push a PR.
 
 ---
 
-## Implementation Plan
+## What was built
 
-Každý krok je jeden commit `DPF-01 - Summary`.
+Vite React TS app with `validatePing()` (`src/validation.ts`), `sendPing()` + `ApiError` (`src/api/ping.ts`), `StatusMessage` and `PingForm` components, plain CSS, GitHub Actions (lint, test, build) and the README. 22 tests (Vitest + Testing Library), each step one `DPF-01` commit.
 
-- [ ] **Scaffold.** `npm create vite@latest devices-ping-form -- --template react-ts`. Zmazať demo obsah (counter, logá). Node 20.19+ alebo 22.
-- [ ] **Testy.** `npm i -D vitest jsdom @testing-library/react @testing-library/user-event @testing-library/jest-dom`. V `vite.config.ts` `test: { environment: 'jsdom', setupFiles: './src/test/setup.ts' }`, v setupe `import '@testing-library/jest-dom/vitest'`. Skripty `test` (`vitest run`) a `test:watch`.
-- [ ] **Validácia ako čistá funkcia** `validatePing(values) → { uuid?: string; battery_percent?: string }` v `src/validation.ts` + unit testy. Najprv testy, potom kód.
-- [ ] **API klient** `sendPing(payload): Promise<void>` v `src/api/ping.ts`. Vyhadzuje `ApiError` so zrozumiteľnou správou. URL z `import.meta.env.VITE_API_URL`. Typ v `src/vite-env.d.ts`. Testy s mockovaným `fetch`.
-- [ ] **`StatusMessage`** komponent (`type: 'success' | 'error'`, `message`).
-- [ ] **`PingForm`**: stav `uuid`, `battery` (string z inputu), `errors`, `status: 'idle' | 'loading' | 'success' | 'error'`, `message`. Testy s `vi.mock('../api/ping')`.
-- [ ] **Vzhľad:** pár riadkov čistého CSS (bez UI knižnice), čitateľné na mobile.
-- [ ] **Ručný test proti Laravel API** (Sail beží na :8000, zariadenie vytvorené cez curl): úspech, neznáme uuid, API vypnuté.
-- [ ] **README.**
-- [ ] Voliteľne CI (`/github-actions-setup`).
+Still to do by hand: a run against the real Laravel API (success, unknown uuid, invalid uuid, API stopped).
 
 ---
 
@@ -77,23 +68,6 @@ Každý krok je jeden commit `DPF-01 - Summary`.
 | 12 | `PingForm.test.tsx` | `sendPing` zlyhá | `role="alert"` so správou chyby, tlačidlo opäť aktívne |
 
 Testy hľadajú prvky podľa `getByLabelText` a `getByRole`, nie podľa CSS tried. Tak testujú to, čo vidí používateľ.
-
----
-
-## Files to Touch
-
-| File | Change |
-|---|---|
-| `.env.example` | `VITE_API_URL=http://localhost:8000` |
-| `vite.config.ts` | sekcia `test` pre Vitest |
-| `src/vite-env.d.ts` | typ `ImportMetaEnv.VITE_API_URL` |
-| `src/api/ping.ts` + `ping.test.ts` | API klient a jeho testy |
-| `src/validation.ts` + `validation.test.ts` | čistá validačná funkcia a testy |
-| `src/components/StatusMessage.tsx` | správa o úspechu alebo chybe |
-| `src/components/PingForm.tsx` + `PingForm.test.tsx` | formulár a jeho testy |
-| `src/App.tsx`, `src/index.css` | rozloženie a štýly |
-| `src/test/setup.ts` | jest-dom matchery |
-| `README.md` | podľa osnovy |
 
 ---
 

@@ -4,6 +4,7 @@
 **Type:** Feature
 **Status:** done — [PR #1](https://github.com/MikulasFrenak/devices-ping-form/pull/1), closed 2026-11-28
 **Branch:** `feature/DPF-01/ping-form`
+**Updated by:** [DPF-02](DPF-02.md) (formát UUID sa kontroluje aj na fronte, chyby pri opustení poľa)
 
 ---
 

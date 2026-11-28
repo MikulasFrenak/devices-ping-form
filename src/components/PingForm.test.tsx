@@ -41,6 +41,49 @@ describe('PingForm', () => {
     expect(sendPingMock).not.toHaveBeenCalled()
   })
 
+  it('shows a field error when the field is left, before Send', async () => {
+    const user = userEvent.setup()
+    render(<PingForm />)
+    const uuid = screen.getByLabelText(/uuid/i)
+
+    await user.type(uuid, 'sad')
+    expect(uuid).not.toHaveAttribute('aria-invalid')
+
+    await user.tab()
+
+    expect(uuid).toHaveAttribute('aria-invalid', 'true')
+    expect(uuid).toHaveAccessibleDescription(
+      'UUID must be in the format xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.',
+    )
+    expect(screen.getByLabelText(/battery/i)).not.toHaveAttribute('aria-invalid')
+  })
+
+  it('clears the field error as soon as the value is fixed', async () => {
+    const user = userEvent.setup()
+    render(<PingForm />)
+    const uuid = screen.getByLabelText(/uuid/i)
+    await user.type(uuid, 'sad')
+    await user.tab()
+
+    await user.clear(uuid)
+    await user.type(uuid, UUID)
+
+    expect(uuid).not.toHaveAttribute('aria-invalid')
+    expect(uuid).not.toHaveAccessibleDescription()
+  })
+
+  it('does not send a uuid in the wrong format', async () => {
+    render(<PingForm />)
+
+    await fillAndSend('sad', '85')
+
+    expect(screen.getByLabelText(/uuid/i)).toHaveAccessibleDescription(
+      'UUID must be in the format xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.',
+    )
+    expect(sendPingMock).not.toHaveBeenCalled()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
   it('sends the uuid and the battery as a number', async () => {
     sendPingMock.mockResolvedValue()
     render(<PingForm />)
@@ -80,14 +123,14 @@ describe('PingForm', () => {
 
   it('shows the API error and enables the button again', async () => {
     sendPingMock.mockRejectedValue(
-      new ApiError('The uuid field must be a valid UUID.', 422),
+      new ApiError('The battery percent field must be an integer.', 422),
     )
     render(<PingForm />)
 
-    await fillAndSend('not-a-uuid', '85')
+    await fillAndSend(UUID, '85')
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'The uuid field must be a valid UUID.',
+      'The battery percent field must be an integer.',
     )
     expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled()
   })

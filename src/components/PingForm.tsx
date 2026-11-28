@@ -4,25 +4,34 @@ import { validatePing, type PingFormErrors } from '../validation'
 import { StatusMessage } from './StatusMessage'
 
 type Status = 'idle' | 'loading' | 'success' | 'error'
+type Touched = Partial<Record<keyof PingFormErrors, boolean>>
 
 const SUCCESS_MESSAGE = 'Data sent successfully'
 
 export function PingForm() {
   const [uuid, setUuid] = useState('')
   const [battery, setBattery] = useState('')
-  const [errors, setErrors] = useState<PingFormErrors>({})
+  const [touched, setTouched] = useState<Touched>({})
   const [status, setStatus] = useState<Status>('idle')
   const [message, setMessage] = useState('')
 
   const isLoading = status === 'loading'
+  const validationErrors = validatePing({ uuid, battery })
+  const errors: PingFormErrors = {
+    uuid: touched.uuid ? validationErrors.uuid : undefined,
+    battery_percent: touched.battery_percent ? validationErrors.battery_percent : undefined,
+  }
+
+  function markTouched(field: keyof PingFormErrors) {
+    setTouched((current) => ({ ...current, [field]: true }))
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setStatus('idle')
     setMessage('')
 
-    const validationErrors = validatePing({ uuid, battery })
-    setErrors(validationErrors)
+    setTouched({ uuid: true, battery_percent: true })
     if (Object.keys(validationErrors).length > 0) {
       return
     }
@@ -50,6 +59,7 @@ export function PingForm() {
           spellCheck={false}
           value={uuid}
           onChange={(event) => setUuid(event.target.value)}
+          onBlur={() => markTouched('uuid')}
           aria-invalid={errors.uuid ? true : undefined}
           aria-describedby={errors.uuid ? 'uuid-error' : undefined}
         />
@@ -72,6 +82,7 @@ export function PingForm() {
           step={1}
           value={battery}
           onChange={(event) => setBattery(event.target.value)}
+          onBlur={() => markTouched('battery_percent')}
           aria-invalid={errors.battery_percent ? true : undefined}
           aria-describedby={errors.battery_percent ? 'battery-error' : undefined}
         />

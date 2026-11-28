@@ -30,7 +30,7 @@ Without a `.env` file the app falls back to `http://localhost:8000`.
 
 Things worth trying:
 - an unknown UUID shows "Device not found." (the API answers 404);
-- a value that is not a UUID shows the API's 422 validation message;
+- a value that is not a UUID is stopped by the form as soon as you leave the field, and no request is sent;
 - with the API stopped, the form shows "Network error, is the API running?".
 
 ## Tests and other commands
@@ -41,7 +41,7 @@ npm run lint     # oxlint
 npm run build    # type check (tsc) and production build
 ```
 
-The tests cover the validation rules, the API client (with `fetch` mocked: request shape, 422, 404, other errors, network failure) and the form's behaviour (field errors, loading state, success and error messages). They find elements by role and label, the way a user sees the page, not by CSS classes.
+The tests cover the validation rules (including the UUID format), the API client (with `fetch` mocked: request shape, 422, 404, other errors, network failure) and the form's behaviour (field errors on leaving a field and on Send, loading state, success and error messages). They find elements by role and label, the way a user sees the page, not by CSS classes.
 
 ## Structure
 
@@ -61,7 +61,7 @@ Each of `api/ping.ts`, `validation.ts` and `PingForm.tsx` has a `*.test.ts(x)` f
 
 - ✅ Functional components and `useState` only
 - ✅ `fetch` to `POST /api/ping` with `{ "uuid": "string", "battery_percent": 85 }`
-- ✅ Validation before sending: UUID required, battery a whole number from 0 to 100
+- ✅ Validation before sending: UUID required and in UUID format, battery a whole number from 0 to 100, shown when a field is left and on Send
 - ✅ Loading state: the button is disabled and reads "Sending…"
 - ✅ "Data sent successfully" on success, a readable error message on failure
 - ✅ Bonus: TypeScript (strict)
@@ -74,7 +74,8 @@ Each of `api/ping.ts`, `validation.ts` and `PingForm.tsx` has a `*.test.ts(x)` f
 
 - **Endpoint shape.** This assignment asks for `POST /api/ping` with the UUID in the body, while the Laravel assignment defines `POST /api/devices/{uuid}/ping`. The form calls exactly what its assignment asks for, and the API provides `/api/ping` as an alias that shares the same code. The API address comes from `VITE_API_URL`, not from a Vite proxy, so it also works after `npm run build`.
 - **`battery_percent` is a whole number from 0 to 100**, the same rule as the API's validation, and it is sent as a number, not a string.
-- **The UUID format is checked by the API.** The assignment only requires the field. The API validates the format and the form shows its 422 message, which also shows that the form reads API errors correctly.
+- **The UUID format is checked in the form and again by the API.** The form uses the same rule as Laravel's `uuid` validation (8-4-4-4-12 hex characters, any version), so it never rejects a UUID the API would accept. The API stays the source of truth: any 422 it returns is still shown.
+- **Field errors appear when a field is left**, not while typing the first time. After that they update on every change, so fixing a value clears its error at once. Send shows the errors of all fields. Errors are derived from the current values on each render, not stored, so they cannot go stale.
 - **The battery field is held as a string** until it is sent. An empty number input would otherwise become `0`, which is a valid value, and "empty" could not be detected.
 - **One `status` value** (`'idle' | 'loading' | 'success' | 'error'`) instead of several booleans, so "loading and success at the same time" cannot happen.
 - **`fetch` instead of axios.** One POST does not need a dependency. `fetch` does not throw on 4xx/5xx, so the client checks `response.ok` itself.

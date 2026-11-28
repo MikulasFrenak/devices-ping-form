@@ -2,7 +2,7 @@
 
 **Ticket:** self-assigned (bez trackera), prefix `DPF`
 **Type:** Feature
-**Status:** open
+**Status:** done — [PR #2](https://github.com/MikulasFrenak/devices-ping-form/pull/2), closed 2026-11-28
 **Branch:** `feature/DPF-02/uuid-validation`
 **Updates:** [DPF-01](DPF-01.md) (rozhodnutie „formát UUID kontroluje len API“)
 
@@ -16,22 +16,21 @@ Pri ručnom teste proti API odišlo uuid `sad` na server. Pri vypnutom API to sk
 
 ## Acceptance Criteria
 
-- [ ] `uuid` musí mať formát UUID (`8-4-4-4-12` hex znakov, veľké aj malé písmená, okolité medzery sa ignorujú), rovnako ako pravidlo `uuid` v Laraveli. Inak chyba „UUID must be in the format xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.“ a žiadny request.
-- [ ] Prázdne uuid ostáva „UUID is required.“
-- [ ] Chyba poľa sa ukáže po jeho opustení (blur). Kým sa používateľ poľa nedotkol, chyba sa neukazuje.
-- [ ] Po prvom opustení sa chyba prepočíta pri každej zmene, takže po oprave hneď zmizne.
-- [ ] Send ukáže chyby všetkých polí, aj nedotknutých, a request nepošle.
-- [ ] 422 z API sa ďalej zobrazuje ako doteraz. Server ostáva zdrojom pravdy.
-- [ ] Testy prechádzajú, README a DPF-01 popisujú nové správanie.
+- [x] `uuid` musí mať formát UUID (`8-4-4-4-12` hex znakov, veľké aj malé písmená, okolité medzery sa ignorujú), rovnako ako pravidlo `uuid` v Laraveli. Inak chyba „UUID must be in the format xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.“ a žiadny request.
+- [x] Prázdne uuid ostáva „UUID is required.“
+- [x] Chyba poľa sa ukáže po jeho opustení (blur). Kým sa používateľ poľa nedotkol, chyba sa neukazuje.
+- [x] Po prvom opustení sa chyba prepočíta pri každej zmene, takže po oprave hneď zmizne.
+- [x] Send ukáže chyby všetkých polí, aj nedotknutých, a request nepošle.
+- [x] 422 z API sa ďalej zobrazuje ako doteraz. Server ostáva zdrojom pravdy.
+- [x] Testy prechádzajú, README a DPF-01 popisujú nové správanie.
 
 ---
 
-## Plan
+## What was built
 
-- [ ] Testy pre formát UUID v `validation.test.ts`, potom regex vo `validatePing`.
-- [ ] `PingForm`: stav `touched` pre každé pole, chyby odvodené z `validatePing` a `touched` (žiadny samostatný stav `errors`), `onBlur` označí pole ako dotknuté, submit označí všetky.
-- [ ] Testy formulára: blur ukáže chybu, oprava ju zmaže, neplatné uuid neodošle request, nedotknuté pole chybu neukazuje.
-- [ ] README (Decisions), DPF-01 (`**Updated by:** DPF-02`).
+`validatePing` checks the UUID format (Laravel `uuid` rule). `PingForm` keeps a `touched` flag per field and derives errors from the values on each render; blur marks a field, Send marks all. 38 tests.
+
+Still to do by hand: re-run the manual test against the real Laravel API.
 
 ---
 

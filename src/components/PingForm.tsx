@@ -86,9 +86,10 @@ export function PingForm() {
         {isLoading ? 'Sending…' : 'Send'}
       </button>
 
-      {(status === 'success' || status === 'error') && (
-        <StatusMessage type={status} message={message} />
-      )}
+      <StatusMessage
+        type={status === 'success' || status === 'error' ? status : null}
+        message={message}
+      />
     </form>
   )
 }

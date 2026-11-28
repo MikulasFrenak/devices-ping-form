@@ -60,6 +60,12 @@ describe('PingForm', () => {
     expect(button).toBeDisabled()
   })
 
+  it('keeps the status live region in the page before any message', () => {
+    render(<PingForm />)
+
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
+  })
+
   it('shows a success message', async () => {
     sendPingMock.mockResolvedValue()
     render(<PingForm />)
@@ -86,6 +92,15 @@ describe('PingForm', () => {
     expect(screen.getByRole('button', { name: 'Send' })).toBeEnabled()
   })
 
+  it('shows a generic message when an unexpected error is thrown', async () => {
+    sendPingMock.mockRejectedValue(new Error('boom'))
+    render(<PingForm />)
+
+    await fillAndSend(UUID, '85')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong.')
+  })
+
   it('clears the previous message on a new submit', async () => {
     sendPingMock.mockResolvedValueOnce()
     render(<PingForm />)
@@ -95,6 +110,6 @@ describe('PingForm', () => {
     sendPingMock.mockReturnValueOnce(new Promise(() => {}))
     await user.click(screen.getByRole('button', { name: 'Send' }))
 
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
   })
 })

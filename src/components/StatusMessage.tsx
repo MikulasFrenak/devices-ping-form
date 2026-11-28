@@ -1,15 +1,21 @@
 type StatusMessageProps = {
-  type: 'success' | 'error'
+  type: 'success' | 'error' | null
   message: string
 }
 
 export function StatusMessage({ type, message }: StatusMessageProps) {
   return (
-    <p
-      role={type === 'success' ? 'status' : 'alert'}
-      className={`status-message status-message--${type}`}
-    >
-      {message}
-    </p>
+    <>
+      <div role="status" className="status-region">
+        {type === 'success' && (
+          <p className="status-message status-message--success">{message}</p>
+        )}
+      </div>
+      {type === 'error' && (
+        <p role="alert" className="status-message status-message--error">
+          {message}
+        </p>
+      )}
+    </>
   )
 }

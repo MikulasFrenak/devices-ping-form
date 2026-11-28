@@ -16,5 +16,5 @@ Formulár na odoslanie pingu zariadenia (React + TypeScript + Vite). Postup pod�
 - Task súbor `tasks/DPF-NN.md` vzniká pred implementáciou (`/create-task`).
 - Len funkčné komponenty. API volania len v `src/api/`. Validácia ako čisté funkcie s unit testami.
 - Testy hľadajú prvky podľa role a labelu (`getByRole`, `getByLabelText`), nie podľa CSS tried.
-- Adresa API len z `VITE_API_URL`. `VITE_*` premenné sú verejné, nikdy v nich nie je kľúč.
+- Adresa API len z `VITE_API_URL` (bez neho default `http://localhost:8000` v `src/api/ping.ts`). `VITE_*` premenné sú verejné, nikdy v nich nie je kľúč.
 - Do gitu ide len `.env.example`. Merguje človek, agent nikdy.
